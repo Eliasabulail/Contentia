@@ -1,0 +1,14 @@
+openapi: 3.0.3
+info:
+  title: Contentia API
+  version: 0.1.0
+  description: Management API (session cookie) and Delivery API (API key, published content only). Live JSON at /api/openapi.json.
+paths:
+  /api/delivery/{projectId}/{environment}/documents:
+    get:
+      summary: Published content only (type, slug, locale query params)
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: string } }
+        - { name: environment, in: path, required: true, schema: { type: string } }
+        - { name: x-api-key, in: header, required: true, schema: { type: string } }
+      responses: { "200": { description: OK }, "401": { description: Invalid key } }
