@@ -12,3 +12,16 @@
   Report exact results; never claim an unrun test passed.
 - Schema changes: version them, never silently drop fields with data.
 - Branding: src/lib/brand.ts only.
+- Component structure: every component lives in its own folder
+  (`src/components/ComponentName/`, screens in `src/screens/ScreenName/`) with
+  `index.tsx` (JSX only), `useComponentName.ts` (all state/effects/handlers,
+  adapter and query calls, derived values; omitted only for zero-logic
+  components like Logo and AuditTab), `ComponentName.styles.ts` (all Tailwind
+  class strings, semantically named; omitted only when a component has no
+  classes, like StudioScreen), plus `ComponentName.constants.ts` /
+  `ComponentName.types.ts` when real constants or non-trivial types exist.
+  Route pages under `src/app/` stay thin and render a screen. Server screens
+  (HomeScreen, ApiDocsScreen) keep a plain `resolve*` resolver in their `use*.ts` file
+  instead of a React hook so they are never client-ified. `src/app/layout.tsx`
+  is the framework root layout (metadata + html/body, no classes) and stays
+  as-is. Hooks call adapters; `index.tsx` never imports adapters or fetch.

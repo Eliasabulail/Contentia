@@ -1,0 +1,17 @@
+export const schemasTabStyles = {
+  root: "max-w-4xl",
+  title: "text-2xl font-extrabold",
+  grid: "mt-4 grid gap-4 md:grid-cols-2",
+  typeCard: "card",
+  typeMeta: "text-xs text-slate-500",
+  fieldList: "mt-2 text-sm text-slate-600",
+  form: "card mt-6 space-y-3",
+  formTitle: "font-bold",
+  nameRow: "grid gap-2 md:grid-cols-2",
+  input: "input",
+  fieldRow: "grid gap-2 md:grid-cols-[1fr_1fr_140px_auto_auto]",
+  flagLabel: "flex items-center gap-1 text-xs font-semibold",
+  actions: "flex gap-2",
+  addFieldButton: "btn-ghost",
+  submitButton: "btn",
+};
