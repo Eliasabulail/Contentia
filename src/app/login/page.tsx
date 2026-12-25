@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { brand } from "@/lib/brand";
+import { authAdapter } from "@/lib/adapters/auth.adapter";
 const MODE: "login" | "signup" = "login";
 export default function Page() {
   const [email, setEmail] = useState(MODE === "login" ? brand.demoEmail : "");
@@ -12,9 +13,8 @@ export default function Page() {
   const [busy, setBusy] = useState(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setError("");
-    const res = await fetch(`/api/auth/${MODE}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, name, password }) });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) { setError(data.error ?? "Something went wrong"); setBusy(false); return; }
+    try { await authAdapter.authenticate(MODE, { email, name, password }); }
+    catch (e) { setError((e as Error).message); setBusy(false); return; }
     window.location.href = "/studio";
   }
   return (
