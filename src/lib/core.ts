@@ -100,15 +100,29 @@ export const signWebhook = (secret: string, body: string) =>
 
 export interface Section { _type: SectionType; [k: string]: unknown }
 
+function assertNoUnsafeUrls(value: unknown, field: string): void {
+  if (typeof value === "string") {
+    if (/^\s*(javascript:|data:text\/html)/i.test(value))
+      throw new CmsError(422, `unsafe URL in section field ${field}`);
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) assertNoUnsafeUrls(item, field);
+    return;
+  }
+  if (value && typeof value === "object") {
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) assertNoUnsafeUrls(v, k);
+  }
+}
+
 export function validateSections(value: unknown): Section[] {
   if (!Array.isArray(value)) throw new CmsError(422, "sections must be an array");
   for (const s of value) {
-    if (!s || typeof s !== "object" || !("_type" in s) || !(String((s as Section)._type) in SECTION_TYPES))
+    // hasOwn, not `in`: "constructor"/"toString"/"__proto__" are on the
+    // prototype chain and must not pass as registered section types.
+    if (!s || typeof s !== "object" || !("_type" in s) || !Object.hasOwn(SECTION_TYPES, String((s as Section)._type)))
       throw new CmsError(422, `unregistered section type: ${String((s as Section)?._type)}`);
-    for (const [k, v] of Object.entries(s as Record<string, unknown>)) {
-      if (typeof v === "string" && /^\s*(javascript:|data:text\/html)/i.test(v))
-        throw new CmsError(422, `unsafe URL in section field ${k}`);
-    }
+    assertNoUnsafeUrls(s, "_type");
   }
   return value as Section[];
 }
@@ -123,7 +137,8 @@ export function localizeValue(value: unknown, locale: string, fallback = "en"): 
 }
 export function localizeData(data: Record<string, unknown>, fields: FieldDef[], locale: string): Record<string, unknown> {
   const out: Record<string, unknown> = {};
+  // Schema fields only: keys outside the schema (stale fields, injected
+  // extras) stay in the draft record but never reach the delivery API.
   for (const f of fields) if (f.name in data) out[f.name] = f.localized ? localizeValue(data[f.name], locale) : data[f.name];
-  for (const [k, v] of Object.entries(data)) if (!(k in out)) out[k] = v;
   return out;
 }

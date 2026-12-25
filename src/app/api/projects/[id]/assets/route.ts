@@ -10,7 +10,13 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   try { const { id } = await ctx.params;
     const input = z.object({ filename: z.string().min(1), mimeType: z.string(), size: z.number(), altText: z.string().optional(), dataUrl: z.string().startsWith("data:") }).parse(await req.json());
     const adapter = storageAdapter();
-    const stored = await adapter.put(input);
-    return ok(await withService((s) => s.addAsset(authUser(s, req), id, { ...input, url: stored.url, storage: adapter.kind })), 201); }
+    // Authenticate and authorize before touching storage, so unauthenticated
+    // requests cannot invoke the storage adapter at all.
+    return ok(await withService(async (s) => {
+      const user = authUser(s, req);
+      s.require(user, id, "assets:write");
+      const stored = await adapter.put(input);
+      return s.addAsset(user, id, { ...input, url: stored.url, storage: adapter.kind });
+    }), 201); }
   catch (e) { return fail(e); }
 }

@@ -57,12 +57,14 @@ pnpm build
 - Visual page builder: registered sections only (hero, feature grid,
   testimonial, CTA, text), reorder/duplicate/remove, inspector, responsive
   desktop/tablet/mobile draft preview. Unsafe URLs rejected.
-- Media library: upload (5MB, type allowlist), alt text, usage-checked
+- Media library: upload (5MB verified against the actual payload, exact
+  type allowlist - no SVG), alt text, usage-checked
   delete. Storage adapter interface: demo-local adapter in demo mode;
   S3-compatible config exists but signed uploads are the next media step and
   fail loudly if selected before then.
-- Webhooks: HMAC-SHA256 signed, outbox queue, exponential backoff, max 5
-  attempts, delivery history in the studio.
+- Webhooks: HMAC-SHA256 signed, secret shown once at creation (masked in
+  lists), public http(s) targets only, outbox queue, exponential backoff,
+  max 5 attempts, delivery history in the studio.
 - Localization: per-field EN/AR values with fallback in delivery; full RTL
   studio and landing toggle.
 - Audit log for auth, membership, schema, publish, API key, asset events.

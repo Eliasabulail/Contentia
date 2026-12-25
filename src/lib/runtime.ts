@@ -17,6 +17,9 @@ export function getService(): Promise<CmsService> {
       seedDemo(service);
       return service;
     })();
+    // Do not cache a rejected load forever: a transient database failure
+    // at startup would otherwise break every later request until restart.
+    instance.catch(() => { instance = null; });
   }
   return instance;
 }

@@ -139,7 +139,8 @@ export function useStudio() {
         if (f.name === "title" || f.name === "name")
           data[String(f.name)] = f.localized ? { en: newTitle, ar: "" } : newTitle;
         else if (f.name === "slug")
-          data.slug = newSlug || newTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+          data.slug = newSlug || newTitle.toLowerCase().trim()
+            .replace(/[^a-z0-9\u0600-\u06FF]+/g, "-").replace(/^-+|-+$/g, "");
         else if (f.type === "sections")
           data[String(f.name)] = [
             {
@@ -181,13 +182,15 @@ export function useStudio() {
   };
   const scheduleDocument = () => {
     if (!selected) return;
-    void run(
-      () =>
-        documentsAdapter.action(selected.id, "publish", {
-          scheduledAt: new Date(scheduleAt).toISOString(),
-        }),
-      L.scheduled,
-    );
+    const when = new Date(scheduleAt);
+    if (!scheduleAt || Number.isNaN(when.getTime())) {
+      setError("Pick a valid date and time to schedule publishing");
+      return;
+    }
+    void run(async () => {
+      await documentsAdapter.save(selected.id, draft);
+      await documentsAdapter.action(selected.id, "publish", { scheduledAt: when.toISOString() });
+    }, L.scheduled);
   };
   const unpublishDocument = () => {
     if (!selected) return;
@@ -203,7 +206,11 @@ export function useStudio() {
   };
   const restoreVersion = (version: number) => {
     if (!selected) return;
-    void run(() => documentsAdapter.action(selected.id, "restore", { version }));
+    const restored = selected.versions.find((v) => v.version === version) as Json | undefined;
+    void run(async () => {
+      await documentsAdapter.action(selected.id, "restore", { version });
+      if (restored?.data) setDraft(JSON.parse(JSON.stringify(restored.data)) as Json);
+    }, L.saved);
   };
 
   const createApiKey = () =>

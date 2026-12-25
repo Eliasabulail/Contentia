@@ -21,6 +21,9 @@ export function WebhooksTab(props: WebhooksTabProps) {
         />
         <button className={s.submitButton}>Add</button>
       </form>
+      {tab.createdSecret && (
+        <p className={s.hookSecret}>New webhook secret (shown once, copy it now): {tab.createdSecret}</p>
+      )}
       <div className={s.list}>
         {tab.hooks.map((h) => (
           <div key={h.id} className={s.hookCard}>

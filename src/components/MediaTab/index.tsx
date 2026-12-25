@@ -18,7 +18,7 @@ export function MediaTab(props: MediaTabProps) {
           value={alt}
           onChange={(e) => setAlt(e.target.value)}
         />
-        <input type="file" accept="image/*,.pdf,.txt" onChange={handleFileChange} />
+        <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,.pdf,.txt" onChange={handleFileChange} />
       </div>
       <div className={s.grid}>
         {props.assets.map((a) => (

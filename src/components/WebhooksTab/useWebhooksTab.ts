@@ -5,6 +5,7 @@ import type { WebhooksTabProps } from "./WebhooksTab.types";
 export function useWebhooksTab({ projectId, data, run }: WebhooksTabProps) {
   const [url, setUrl] = useState("");
   const [result, setResult] = useState("");
+  const [createdSecret, setCreatedSecret] = useState("");
   const hooks = (data?.webhooks ?? []).map((hook) => ({
     ...hook,
     eventsLabel: hook.events.join(", "),
@@ -16,7 +17,13 @@ export function useWebhooksTab({ projectId, data, run }: WebhooksTabProps) {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    void run(() => webhooksAdapter.create(projectId, url), "Webhook created");
+    // The full secret is returned only at creation; capture and show it
+    // once, because list responses carry a masked tail only.
+    void run(async () => {
+      const created = await webhooksAdapter.create(projectId, url);
+      setCreatedSecret(String(created.secret ?? ""));
+      setUrl("");
+    }, "Webhook created");
   };
   const runJobs = () =>
     void run(async () => {
@@ -24,5 +31,5 @@ export function useWebhooksTab({ projectId, data, run }: WebhooksTabProps) {
       setResult(JSON.stringify(r));
     });
 
-  return { url, setUrl, result, hooks, outbox, submit, runJobs };
+  return { url, setUrl, result, createdSecret, hooks, outbox, submit, runJobs };
 }
